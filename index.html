@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Library Book Manager - Cloud Computing Assignment, SMIU">
+  <title>Library Book Manager | SMIU</title>
+  <style>
+/* Library Book Manager - styling */
+:root {
+  --navy: #1d3557;
+  --navy-dark: #142640;
+  --navy-light: #e7edf5;
+  --text: #1f2933;
+  --muted: #61707d;
+  --border: #d9e0e5;
+  --bg: #f5f7f9;
+  --green: #1b7f4b;
+  --amber: #b26b00;
+  --red: #b42318;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+/* Header */
+.site-header { background: var(--navy); color: #fff; padding: 24px 0; }
+.header-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.site-header h1 { font-size: 1.6rem; }
+.subtitle { opacity: .85; font-size: .95rem; }
+.badge { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.35); padding: 4px 12px; border-radius: 20px; font-size: .8rem; }
+
+main.container { padding: 24px 16px 40px; }
+
+/* Stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: 8px; padding: 14px 16px; }
+.stat span { display: block; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
+.stat small { color: var(--muted); }
+.stat.available { border-left-color: var(--green); }
+.stat.available span { color: var(--green); }
+.stat.issued { border-left-color: var(--amber); }
+.stat.issued span { color: var(--amber); }
+.stat.overdue { border-left-color: var(--red); }
+.stat.overdue span { color: var(--red); }
+
+/* Cards */
+.card { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+.card h2 { font-size: 1.15rem; margin-bottom: 14px; }
+
+/* Form */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+label { display: flex; flex-direction: column; font-size: .85rem; font-weight: 600; color: var(--muted); gap: 4px; }
+input, select { font: inherit; font-weight: 400; color: var(--text); padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
+input:focus, select:focus { outline: 2px solid var(--navy-light); border-color: var(--navy); }
+
+.actions { display: flex; gap: 10px; margin-top: 6px; }
+.btn { font: inherit; cursor: pointer; padding: 9px 16px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--text); }
+.btn:hover { background: var(--bg); }
+.btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn.primary:hover { background: var(--navy-dark); }
+.btn.small { font-size: .8rem; padding: 6px 12px; margin-top: 12px; }
+.btn.link { border: none; background: none; padding: 2px 5px; color: var(--navy); font-size: .85rem; }
+.btn.link.issue { color: var(--amber); font-weight: 600; }
+.btn.link.return { color: var(--green); font-weight: 600; }
+.btn.link.delete { color: var(--red); }
+
+.message { min-height: 1.4em; font-size: .85rem; margin: 10px 0 4px; }
+.message.success { color: var(--green); }
+.message.error { color: var(--red); }
+
+/* Table */
+.table-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.table-head h2 { margin-bottom: 0; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; }
+#search { width: 260px; max-width: 100%; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { background: var(--navy-light); color: var(--navy-dark); font-weight: 600; }
+tbody tr:hover { background: #fafbfc; }
+td.title-cell { white-space: normal; min-width: 170px; font-weight: 600; }
+td.wrap { white-space: normal; min-width: 120px; }
+.empty { text-align: center; color: var(--muted); padding: 20px; }
+
+/* Status pills */
+.pill { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: .78rem; font-weight: 600; }
+.pill.available { background: #e3f4ea; color: var(--green); }
+.pill.issued { background: #fdf0dc; color: var(--amber); }
+.pill.overdue { background: #fde7e5; color: var(--red); }
+.due { display: block; font-size: .75rem; color: var(--muted); }
+
+/* Dialog */
+dialog { margin: auto; border: none; border-radius: 10px; padding: 24px; width: min(420px, 92vw); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(20, 38, 64, .45); }
+dialog h2 { font-size: 1.15rem; margin-bottom: 4px; }
+dialog label { margin-top: 12px; }
+dialog .actions { margin-top: 18px; }
+.dialog-book { color: var(--muted); font-size: .9rem; }
+
+/* Footer */
+.site-footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 20px 0 30px; }
+
+/* Mobile */
+@media (max-width: 720px) {
+  .grid { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .site-header h1 { font-size: 1.3rem; }
+  #search { width: 100%; }
+  .filters { width: 100%; }
+}
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Library Book Manager</h1>
+        <p class="subtitle">Central Library &middot; Sindh Madressatul Islam University</p>
+      </div>
+      <span class="badge">Cloud-ready static web app</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Summary cards -->
+    <section class="stats">
+      <div class="stat"><span id="totalCount">0</span><small>Total Books</small></div>
+      <div class="stat available"><span id="availableCount">0</span><small>Available</small></div>
+      <div class="stat issued"><span id="issuedCount">0</span><small>Issued</small></div>
+      <div class="stat overdue"><span id="overdueCount">0</span><small>Overdue</small></div>
+    </section>
+
+    <!-- Add / Edit book form -->
+    <section class="card" id="formCard">
+      <h2 id="formTitle">Add New Book</h2>
+      <form id="bookForm" autocomplete="off">
+        <input type="hidden" id="editId">
+        <div class="grid">
+          <label>Book ID
+            <input type="text" id="bookId" placeholder="e.g. LIB-0101" required>
+          </label>
+          <label>Title
+            <input type="text" id="title" placeholder="e.g. Computer Networks" required>
+          </label>
+          <label>Author
+            <input type="text" id="author" placeholder="e.g. Andrew S. Tanenbaum" required>
+          </label>
+          <label>Category
+            <select id="category" required>
+              <option value="">Select category</option>
+              <option>Computer Science</option>
+              <option>Information Technology</option>
+              <option>Mathematics</option>
+              <option>Business</option>
+              <option>Literature</option>
+            </select>
+          </label>
+          <label>Publication Year
+            <input type="number" id="year" min="1900" max="2100" placeholder="e.g. 2021" required>
+          </label>
+          <label>Shelf Location
+            <input type="text" id="shelf" placeholder="e.g. A-3" required>
+          </label>
+        </div>
+        <p id="formMessage" class="message" role="status"></p>
+        <div class="actions">
+          <button type="submit" id="submitBtn" class="btn primary">Add Book</button>
+          <button type="button" id="cancelBtn" class="btn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Book list -->
+    <section class="card">
+      <div class="table-head">
+        <h2>Book Catalogue</h2>
+        <div class="filters">
+          <input type="search" id="search" placeholder="Search title, author or ID...">
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="all">All books</option>
+            <option value="available">Available</option>
+            <option value="issued">Issued</option>
+            <option value="overdue">Overdue</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Book ID</th><th>Title</th><th>Author</th><th>Category</th><th>Year</th><th>Shelf</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookTable"></tbody>
+        </table>
+        <p id="emptyState" class="empty" hidden>No books found.</p>
+      </div>
+      <button type="button" id="resetBtn" class="btn small">Reset to sample data</button>
+    </section>
+  </main>
+
+  <!-- Issue book dialog -->
+  <dialog id="issueDialog">
+    <form id="issueForm" method="dialog">
+      <h2>Issue Book</h2>
+      <p id="issueBookName" class="dialog-book"></p>
+      <label>Borrower Name
+        <input type="text" id="borrowerName" placeholder="e.g. Nehal Ali" required>
+      </label>
+      <label>Borrower Student ID
+        <input type="text" id="borrowerId" placeholder="e.g. BIT-24S-041" required>
+      </label>
+      <label>Due Date
+        <input type="date" id="dueDate" required>
+      </label>
+      <div class="actions">
+        <button type="submit" class="btn primary" value="confirm">Issue Book</button>
+        <button type="button" id="issueCancel" class="btn">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Cloud Computing Assignment 2 &middot; Developed by Nehal Ali (BIT-24S-041) &middot; BS-IT, 6th Semester</p>
+    </div>
+  </footer>
+
+  <script>
+// Library Book Manager
+// All data is kept in the browser's localStorage, so the app needs no server
+// and can be hosted on any static cloud hosting platform.
+
+const STORAGE_KEY = "lbm_books";
+const LOAN_DAYS = 14;
+
+// ---------- Date helpers ----------
+function todayISO() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+
+function addDays(iso, days) {
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() + days);
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+
+function formatDate(iso) {
+  return new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+}
+
+// ---------- Sample data ----------
+function sampleData() {
+  const today = todayISO();
+  return [
+    { id: "LIB-0101", title: "Computer Networks", author: "Andrew S. Tanenbaum", category: "Computer Science", year: 2021, shelf: "A-3", loan: null },
+    { id: "LIB-0102", title: "Cloud Computing: Concepts, Technology & Architecture", author: "Thomas Erl", category: "Information Technology", year: 2013, shelf: "B-1",
+      loan: { borrower: "Ayesha Khan", borrowerId: "BIT-24S-017", issued: addDays(today, -5), due: addDays(today, 9) } },
+    { id: "LIB-0103", title: "Database System Concepts", author: "Abraham Silberschatz", category: "Computer Science", year: 2019, shelf: "A-5", loan: null },
+    { id: "LIB-0104", title: "Discrete Mathematics and Its Applications", author: "Kenneth H. Rosen", category: "Mathematics", year: 2018, shelf: "C-2",
+      loan: { borrower: "Muhammad Usman", borrowerId: "BCS-24S-008", issued: addDays(today, -20), due: addDays(today, -6) } },
+    { id: "LIB-0105", title: "Principles of Marketing", author: "Philip Kotler", category: "Business", year: 2020, shelf: "D-4", loan: null },
+    { id: "LIB-0106", title: "Operating System Concepts", author: "Abraham Silberschatz", category: "Computer Science", year: 2018, shelf: "A-4", loan: null }
+  ];
+}
+
+// ---------- Storage ----------
+function loadBooks() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : sampleData();
+  } catch (e) {
+    return sampleData();
+  }
+}
+
+function saveBooks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+  } catch (e) {
+    console.warn("Could not save to localStorage", e);
+  }
+}
+
+let books = loadBooks();
+
+// ---------- Status ----------
+function statusOf(book) {
+  if (!book.loan) return "available";
+  return book.loan.due < todayISO() ? "overdue" : "issued";
+}
+
+// ---------- DOM references ----------
+const form = document.getElementById("bookForm");
+const editIdField = document.getElementById("editId");
+const fields = {
+  id: document.getElementById("bookId"),
+  title: document.getElementById("title"),
+  author: document.getElementById("author"),
+  category: document.getElementById("category"),
+  year: document.getElementById("year"),
+  shelf: document.getElementById("shelf")
+};
+const tableBody = document.getElementById("bookTable");
+const emptyState = document.getElementById("emptyState");
+const searchBox = document.getElementById("search");
+const statusFilter = document.getElementById("statusFilter");
+const message = document.getElementById("formMessage");
+const submitBtn = document.getElementById("submitBtn");
+const cancelBtn = document.getElementById("cancelBtn");
+const formTitle = document.getElementById("formTitle");
+
+const issueDialog = document.getElementById("issueDialog");
+const issueForm = document.getElementById("issueForm");
+const issueBookName = document.getElementById("issueBookName");
+const borrowerName = document.getElementById("borrowerName");
+const borrowerId = document.getElementById("borrowerId");
+const dueDate = document.getElementById("dueDate");
+let issuingId = null;
+
+// ---------- Rendering ----------
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = String(text);
+  return div.innerHTML;
+}
+
+function statusCell(book) {
+  const status = statusOf(book);
+  if (status === "available") return `<span class="pill available">Available</span>`;
+  const label = status === "overdue" ? "Overdue" : "Issued";
+  return `<span class="pill ${status}">${label}</span>
+          <span class="due">${escapeHtml(book.loan.borrower)} &middot; due ${formatDate(book.loan.due)}</span>`;
+}
+
+function renderTable() {
+  const query = searchBox.value.trim().toLowerCase();
+  const filter = statusFilter.value;
+
+  const list = books.filter(b => {
+    const matchesText =
+      b.title.toLowerCase().includes(query) ||
+      b.author.toLowerCase().includes(query) ||
+      b.id.toLowerCase().includes(query);
+    const matchesStatus = filter === "all" || statusOf(b) === filter;
+    return matchesText && matchesStatus;
+  });
+
+  tableBody.innerHTML = list.map(b => {
+    const id = escapeHtml(b.id);
+    const loanButton = b.loan
+      ? `<button class="btn link return" data-action="return" data-id="${id}">Return</button>`
+      : `<button class="btn link issue" data-action="issue" data-id="${id}">Issue</button>`;
+    return `
+      <tr>
+        <td>${id}</td>
+        <td class="title-cell">${escapeHtml(b.title)}</td>
+        <td class="wrap">${escapeHtml(b.author)}</td>
+        <td class="wrap">${escapeHtml(b.category)}</td>
+        <td>${escapeHtml(b.year)}</td>
+        <td>${escapeHtml(b.shelf)}</td>
+        <td>${statusCell(b)}</td>
+        <td>
+          ${loanButton}
+          <button class="btn link" data-action="edit" data-id="${id}">Edit</button>
+          <button class="btn link delete" data-action="delete" data-id="${id}">Delete</button>
+        </td>
+      </tr>`;
+  }).join("");
+
+  emptyState.hidden = list.length > 0;
+  renderStats();
+}
+
+function renderStats() {
+  const counts = { available: 0, issued: 0, overdue: 0 };
+  books.forEach(b => counts[statusOf(b)]++);
+  document.getElementById("totalCount").textContent = books.length;
+  document.getElementById("availableCount").textContent = counts.available;
+  // "Issued" counts every book that is out, including overdue ones
+  document.getElementById("issuedCount").textContent = counts.issued + counts.overdue;
+  document.getElementById("overdueCount").textContent = counts.overdue;
+}
+
+let messageTimer;
+function showMessage(text, type) {
+  message.textContent = text;
+  message.className = "message " + type;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => { message.textContent = ""; }, 3000);
+}
+
+// ---------- Add / Update book ----------
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const record = {
+    id: fields.id.value.trim().toUpperCase(),
+    title: fields.title.value.trim(),
+    author: fields.author.value.trim(),
+    category: fields.category.value,
+    year: parseInt(fields.year.value, 10),
+    shelf: fields.shelf.value.trim().toUpperCase()
+  };
+
+  const thisYear = new Date().getFullYear();
+  if (isNaN(record.year) || record.year < 1900 || record.year > thisYear) {
+    showMessage(`Publication year must be between 1900 and ${thisYear}.`, "error");
+    return;
+  }
+
+  const editingId = editIdField.value;
+  if (books.some(b => b.id === record.id && b.id !== editingId)) {
+    showMessage("A book with this ID already exists.", "error");
+    return;
+  }
+
+  if (editingId) {
+    books = books.map(b => (b.id === editingId ? { ...record, loan: b.loan } : b));
+    showMessage("Book details updated.", "success");
+  } else {
+    books.push({ ...record, loan: null });
+    showMessage("Book added to the catalogue.", "success");
+  }
+
+  saveBooks();
+  resetForm();
+  renderTable();
+});
+
+function resetForm() {
+  form.reset();
+  editIdField.value = "";
+  formTitle.textContent = "Add New Book";
+  submitBtn.textContent = "Add Book";
+  cancelBtn.hidden = true;
+}
+
+cancelBtn.addEventListener("click", resetForm);
+
+// ---------- Table actions: issue, return, edit, delete ----------
+tableBody.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const book = books.find(b => b.id === button.dataset.id);
+  if (!book) return;
+
+  switch (button.dataset.action) {
+    case "issue":
+      issuingId = book.id;
+      issueForm.reset();
+      issueBookName.textContent = `${book.title} (${book.id})`;
+      dueDate.min = todayISO();
+      dueDate.value = addDays(todayISO(), LOAN_DAYS);
+      issueDialog.showModal();
+      break;
+
+    case "return":
+      if (confirm(`Mark "${book.title}" as returned by ${book.loan.borrower}?`)) {
+        book.loan = null;
+        saveBooks();
+        renderTable();
+      }
+      break;
+
+    case "edit":
+      message.textContent = "";
+      editIdField.value = book.id;
+      Object.keys(fields).forEach(key => { fields[key].value = book[key]; });
+      formTitle.textContent = "Edit Book";
+      submitBtn.textContent = "Update Book";
+      cancelBtn.hidden = false;
+      document.getElementById("formCard").scrollIntoView({ behavior: "smooth" });
+      break;
+
+    case "delete":
+      if (book.loan) {
+        alert("This book is currently issued. Please mark it as returned before deleting.");
+        return;
+      }
+      if (confirm(`Delete "${book.title}" (${book.id}) from the catalogue?`)) {
+        books = books.filter(b => b.id !== book.id);
+        saveBooks();
+        renderTable();
+      }
+      break;
+  }
+});
+
+// ---------- Issue dialog ----------
+issueForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const book = books.find(b => b.id === issuingId);
+  if (!book) return;
+  book.loan = {
+    borrower: borrowerName.value.trim(),
+    borrowerId: borrowerId.value.trim().toUpperCase(),
+    issued: todayISO(),
+    due: dueDate.value
+  };
+  saveBooks();
+  issueDialog.close();
+  renderTable();
+});
+
+document.getElementById("issueCancel").addEventListener("click", () => issueDialog.close());
+
+// ---------- Search, filter, reset ----------
+searchBox.addEventListener("input", renderTable);
+statusFilter.addEventListener("change", renderTable);
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (confirm("Replace all books with the sample data?")) {
+    books = sampleData();
+    saveBooks();
+    renderTable();
+  }
+});
+
+renderTable();
+</script>
+</body>
+</html>
